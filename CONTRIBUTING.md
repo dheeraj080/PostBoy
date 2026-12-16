@@ -16,7 +16,17 @@ gofmt -w .
 
 ```sh
 go vet ./...
-go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+go run honnef.co/go/tools/cmd/staticcheck@v0.6.1 ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+```
+
+## Web
+
+```sh
+cd web
+npm ci
+npm run lint
+npm run build
 ```
 
 ## Build locally
