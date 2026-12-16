@@ -56,6 +56,7 @@ type responseView struct {
 	inputMode   respInputMode
 	input       textinput.Model
 	saveConfirm string // path awaiting overwrite confirmation
+	saveHeaders bool   // save response headers instead of the body
 }
 
 func newRespInput() textinput.Model {
@@ -317,6 +318,7 @@ func (m *Model) startRespInput(mode respInputMode, value, placeholder string) te
 func (m *Model) stopRespInput() {
 	m.resp.inputMode = respInputNone
 	m.resp.saveConfirm = ""
+	m.resp.saveHeaders = false
 	m.resp.input.Blur()
 }
 
@@ -387,7 +389,12 @@ func (m *Model) updateResponseKeys(msg tea.KeyMsg) (cmd tea.Cmd, handled bool) {
 		}
 		return nil, true
 	case "s":
-		return m.startRespInput(respInputSave, m.defaultSaveName(), "file name"), true
+		m.resp.saveHeaders = m.resTab == resTabHeaders
+		name := m.defaultSaveName()
+		if m.resp.saveHeaders {
+			name = "response-headers.txt"
+		}
+		return m.startRespInput(respInputSave, name, "file name"), true
 	case "esc":
 		if v.search != "" || v.filter != "" {
 			v.search, v.filter, v.filterErr, v.filterPlain = "", "", "", ""
@@ -441,6 +448,9 @@ func (m *Model) commitRespInput() {
 			return
 		}
 		data := v.exportBytes()
+		if v.saveHeaders {
+			data = []byte(plainHeaders(v.headers))
+		}
 		if err := os.WriteFile(path, data, 0o644); err != nil {
 			m.setStatus("Save failed: "+err.Error(), true)
 			return

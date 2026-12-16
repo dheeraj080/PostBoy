@@ -115,10 +115,16 @@ func (m *Model) updateFocused(msg tea.Msg) tea.Cmd {
 }
 
 func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	// Keys that work everywhere, including inside modals.
-	switch {
-	case key.Matches(msg, m.keys.Quit):
+	// Quit works everywhere; other global shortcuts are modal-local so a
+	// dialog cannot send a request or cancel one behind the user's back.
+	if key.Matches(msg, m.keys.Quit) {
 		return m, tea.Quit
+	}
+	if m.modal != modalNone {
+		return m.updateModal(msg)
+	}
+
+	switch {
 	case key.Matches(msg, m.keys.Cancel):
 		m.cancelInFlight()
 		return m, nil
@@ -128,10 +134,6 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		return m, m.startRequest()
-	}
-
-	if m.modal != modalNone {
-		return m.updateModal(msg)
 	}
 
 	// Alt+N needs two presses when there are unsaved changes; any other key
@@ -260,11 +262,22 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) cancelInFlight() {
-	if m.loading && m.cancelReq != nil {
-		m.cancelReq()
-		m.setStatus("Cancelling...", true)
-		m.loading = false
+	if !m.loading || m.cancelReq == nil {
+		return
 	}
+	m.cancelReq()
+	m.cancelReq = nil
+	// Invalidate the in-flight request so a late responseMsg is ignored
+	// instead of overwriting the cancelled state.
+	m.reqID++
+	m.loading = false
+	m.statusErr = true
+	m.status = "Cancelled"
+	m.resp.clear()
+	m.respHeaders = ""
+	m.respSize, m.statusCode = 0, 0
+	m.respBody = statusRedStyle.Render("✗ Request cancelled by user")
+	m.syncViewport()
 }
 
 // startRequest resets response state and launches the HTTP request.
@@ -285,21 +298,20 @@ func (m *Model) startRequest() tea.Cmd {
 	m.resp.clear()
 	m.syncViewport()
 
-	ctx, cancel := context.WithTimeout(context.Background(), m.timeout)
-	m.cancelReq = cancel
-
 	// Copy everything the goroutine touches so it never reads model state
 	// that Update may mutate concurrently.
 	env := m.activeVars()
 	req := httpclient.FromConfig(m.currentRequest(), env, m.secrets)
+
+	// Create exactly one cancellable context so the cancel func stored on
+	// the model is always the one attached to the request.
+	timeout := m.timeout
 	if req.Timeout > 0 {
-		ctx, cancel = context.WithTimeout(context.Background(), req.Timeout)
-		m.cancelReq = cancel
+		timeout = req.Timeout
 	}
-	m.lastTimeout = m.timeout
-	if req.Timeout > 0 {
-		m.lastTimeout = req.Timeout
-	}
+	m.lastTimeout = timeout
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	m.cancelReq = cancel
 	// Persist the draft so in-progress work survives a crash.
 	m.persistOrWarn()
 	id, client := m.reqID, m.client
