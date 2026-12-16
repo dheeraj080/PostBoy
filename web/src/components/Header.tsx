@@ -25,9 +25,6 @@ export function Header() {
           <span>
             Post<span className="text-[#FF6C37]">Boy</span>
           </span>
-          <span className="text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.2 rounded bg-[#252526] text-[#9CDCFE] border border-[#3E3E42] hidden sm:inline-block">
-            v1.0.0
-          </span>
         </a>
 
         {/* Desktop Nav */}

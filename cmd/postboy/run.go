@@ -23,13 +23,13 @@ Execute every request in a saved collection.
 
 Flags:
 `)
-	fmt.Fprintf(os.Stderr, `	--data-dir DIR	config directory (default ~/.config/postboy)
+	fmt.Fprintf(os.Stderr, `	--data-dir DIR	config directory (default: platform config dir)
 `)
 	fmt.Fprintf(os.Stderr, `	--env NAME	environment to use (default: active from config)
 `)
 	fmt.Fprintf(os.Stderr, `	--continue	keep after the first failed request
 `)
-	fmt.Fprintf(os.Stderr, `	--fast	fail on first error or non-2xx/3xx response
+	fmt.Fprintf(os.Stderr, `	--verbose	print requests, captured values, URLs and response bodies
 `)
 }
 
@@ -110,12 +110,11 @@ func runCmd(args []string) int {
 	}
 	sec := secrets.New()
 	client := httpclient.NewWithConfig(cfg)
-	captured := map[string]string{}
 
 	var failures int
 	for i, r := range coll.Requests {
 		req := httpclient.FromConfig(r, env, sec)
-		timeout := 15 * time.Second
+		timeout := cfg.Timeout()
 		if r.TimeoutSeconds > 0 {
 			timeout = time.Duration(r.TimeoutSeconds) * time.Second
 		}
@@ -131,23 +130,19 @@ func runCmd(args []string) int {
 			}
 			continue
 		}
+		statusOK := res.StatusCode < 400
+		if r.ExpectedStatus > 0 && res.StatusCode != r.ExpectedStatus {
+			statusOK = false
+			fmt.Fprintf(os.Stderr, "  #%d %s: expected status %d, got %d\n", i+1, r.Name, r.ExpectedStatus, res.StatusCode)
+		}
 		status := "✓"
-		if res.StatusCode >= 400 {
+		if !statusOK {
 			status = "✗"
 			failures++
-			if !*cont {
-				fmt.Printf("%s #%d %s -> %d in %s\n", status, i+1, r.Name, res.StatusCode, res.Duration.Round(time.Millisecond))
-				return 1
-			}
-		} else {
-			fmt.Printf("%s #%d %s -> %d in %s\n", status, i+1, r.Name, res.StatusCode, res.Duration.Round(time.Millisecond))
 		}
-		if r.ExpectedStatus > 0 && res.StatusCode != r.ExpectedStatus {
-			fmt.Fprintf(os.Stderr, "✗ #%d %s -> expected status %d, got %d\n", i+1, r.Name, r.ExpectedStatus, res.StatusCode)
-			failures++
-			if !*cont {
-				return 1
-			}
+		fmt.Printf("%s #%d %s -> %d in %s\n", status, i+1, r.Name, res.StatusCode, res.Duration.Round(time.Millisecond))
+		if !statusOK && !*cont {
+			return 1
 		}
 		if len(r.Captures) > 0 {
 			for envVar, path := range r.Captures {
@@ -160,14 +155,12 @@ func runCmd(args []string) int {
 					}
 					continue
 				}
-				captured[envVar] = v.String()
 				env[envVar] = v.String()
 				if *verbose {
 					fmt.Printf("    captured %s=%q\n", envVar, v.String())
 				}
 			}
 		}
-		_ = captured
 		if *verbose {
 			fmt.Printf("  URL: %s\n", res.URL)
 			if len(res.Body) > 0 {

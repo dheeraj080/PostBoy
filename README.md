@@ -26,6 +26,8 @@ A keyboard-driven terminal HTTP/API client built with [Bubble Tea](https://githu
 go install github.com/dheeraj080/PostBoy/cmd/postboy@latest
 ```
 
+Building from source requires Go 1.27.1 or newer; release binaries have no Go requirement.
+
 Or download a binary from the [releases page](https://github.com/dheeraj080/PostBoy/releases), extract `postboy`/`postboy.exe`, and place it on your `PATH`. No Homebrew formula is published from this repo.
 
 ## Usage
@@ -146,6 +148,8 @@ history (`postboy.db`) live in your user config directory:
 
 Secret values are stored only in the OS keychain. If no keychain is available, secrets are held in memory and are cleared on exit; PostBoy will warn on startup. Use secrets in requests as `{{ secret.NAME }}`.
 
+History is capped at the 500 most recent requests; older rows are pruned automatically.
+
 ## Import and Export
 
 Import a Postman v2.1 collection:
@@ -155,6 +159,8 @@ postboy import examples/api.postman_collection.json
 ```
 
 Import a curl command or export one from the TUI with `Alt+C`. Export a collection to Postman with `e` in Collections.
+
+When importing a Postman collection that defines variables, PostBoy also creates a matching environment so `{{VAR}}` references keep working.
 
 ## CLI Usage
 
@@ -166,7 +172,7 @@ postboy run "My API" --env Production --continue
 postboy run "My API" --env Production --verbose
 ```
 
-A request fails if the client errors or returns 4xx/5xx. If `expected_status` is set on a request, the status must match exactly.
+A request fails if the client errors or returns 4xx/5xx. If `expected_status` is set on a request, the status must match exactly. Use `--continue` to keep running after a failure, `--verbose` to print captured values and response bodies, and `--data-dir` to point at a different config directory. The default request timeout comes from `config.json`; a request's own `timeout_seconds` overrides it.
 
 ## Troubleshooting
 
@@ -182,7 +188,7 @@ A request fails if the client errors or returns 4xx/5xx. If `expected_status` is
 
 ```sh
 go test ./...
-go build -o postboy .
+go build -o postboy ./cmd/postboy
 ```
 
 Project layout:

@@ -57,7 +57,7 @@ go build -o postboy ./cmd/postboy`;
 
             <div className="mt-2.5 flex items-center gap-2 text-xs font-mono text-[#858585]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#4EC9B0]"></span>
-              <span>Requires Go 1.22+</span>
+              <span>Requires Go 1.27.1+</span>
             </div>
           </div>
 
@@ -73,7 +73,7 @@ go build -o postboy ./cmd/postboy`;
             <div className="p-3 bg-[#1E1E1E] rounded-lg border border-[#3E3E42] font-mono text-xs text-[#9CDCFE] overflow-x-auto select-text">
               <span className="text-[#6E6E6E] select-none">$ </span>{verifyCmd}
               <div className="text-[#858585] text-[11px] mt-1 select-none">
-                postboy v1.0.0 (commit 35b1b49, built 2026-10-08)
+                postboy &lt;version&gt; (commit &lt;commit&gt;, built &lt;date&gt;) — example output
               </div>
             </div>
           </div>

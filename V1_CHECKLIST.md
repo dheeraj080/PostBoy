@@ -14,8 +14,10 @@
 - [x] Configurable transport: timeout, TLS verify, redirects, proxy, cookies
 - [x] Run a collection from CLI, e.g. `postboy run <collection> --env prod`
 - [x] Collection-level variables/defaults
-- [x] Response assertions / tests
-- [x] Pre- and post-request scripts/extract variables
+- [x] Expected-status assertions (`expected_status`)
+- [ ] Full response test scripts
+- [x] Post-request variable extraction (`captures`)
+- [ ] Pre-request scripts
 
 ## Installation
 - [x] `postboy --version` reports a release version from CI builds
@@ -23,7 +25,7 @@
 - [ ] Publish builds for Windows/macOS/Linux
 - [ ] Publish checksums
 - [x] Add `postboy` to release assets/GoReleaser config correctly
-- [x] Document Homebrew/Wget/install scripts
+- [x] Document `go install` and release-binary installs (no Homebrew formula published)
 
 ## Config and Runtime
 - [x] Config file schema documented
@@ -75,7 +77,7 @@
 - [x] Import/export examples
 - [x] CI/cli usage
 - [x] Troubleshooting network, TLS, proxy, keyring
-- [ ] Screenshot/demo GIF
+- [ ] Screenshot/demo GIF (VHS tape is ready in `tui.tape`)
 - [x] Changelog
 - [x] Contributing notes
 
