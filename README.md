@@ -141,6 +141,25 @@ A request can include `expected_status`, and can capture values from a JSON resp
 }
 ```
 
+Requests can also declare declarative `assertions`, checked by `postboy run` after
+the response, plus `set_vars` that are expanded before the request is built:
+
+```json
+{
+  "method": "POST",
+  "url": "{{BASE_URL}}/login",
+  "set_vars": {"request_id": "{{$uuid}}"},
+  "assertions": [
+    {"type": "status", "value": "200"},
+    {"type": "json", "path": "data.token", "op": "exists"},
+    {"type": "header", "path": "Content-Type", "op": "contains", "value": "json"},
+    {"type": "body", "op": "contains", "value": "\"ok\""}
+  ]
+}
+```
+
+Assertion types are `status`, `body`, `json` (a [gjson path](https://github.com/tidwall/gjson/blob/master/SYNTAX.md)) and `header`. Ops are `eq` (the default), `contains` and `exists`.
+
 ## Data locations
 
 Config and current draft (`config.json`), saved requests (`collections.json`) and

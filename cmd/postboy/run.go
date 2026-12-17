@@ -13,6 +13,7 @@ import (
 	"github.com/dheeraj080/PostBoy/internal/collection"
 	"github.com/dheeraj080/PostBoy/internal/config"
 	"github.com/dheeraj080/PostBoy/internal/httpclient"
+	"github.com/dheeraj080/PostBoy/internal/interp"
 	"github.com/dheeraj080/PostBoy/internal/secrets"
 	"github.com/tidwall/gjson"
 )
@@ -127,6 +128,24 @@ func runCmdWithDir(args []string, inheritedDir string) int {
 
 	var failures int
 	for i, r := range coll.Requests {
+		setVarsFailed := false
+		for k, v := range r.SetVars {
+			expanded := interp.Expand(v, env, sec, false)
+			if strings.Contains(expanded, interp.MissingSecret) {
+				fmt.Fprintf(os.Stderr, "✗ #%d %s -> set_vars.%s: %v\n", i+1, r.Name, k, httpclient.ErrMissingSecret)
+				failures++
+				setVarsFailed = true
+				break
+			}
+			env[k] = expanded
+		}
+		if setVarsFailed {
+			if !*cont {
+				return 1
+			}
+			continue
+		}
+
 		req := httpclient.FromConfig(r, env, sec)
 		timeout := cfg.Timeout()
 		if r.TimeoutSeconds > 0 {
@@ -148,6 +167,11 @@ func runCmdWithDir(args []string, inheritedDir string) int {
 		if r.ExpectedStatus > 0 && res.StatusCode != r.ExpectedStatus {
 			statusOK = false
 			fmt.Fprintf(os.Stderr, "  #%d %s: expected status %d, got %d\n", i+1, r.Name, r.ExpectedStatus, res.StatusCode)
+		}
+		for _, msg := range httpclient.CheckAssertions(*res, r.Assertions) {
+			fmt.Fprintf(os.Stderr, "  #%d %s: assertion failed: %s\n", i+1, r.Name, msg)
+			statusOK = false
+			failures++
 		}
 		status := "✓"
 		if !statusOK {

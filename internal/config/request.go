@@ -79,6 +79,16 @@ func (b BodyMode) Label() string {
 	}
 }
 
+// Assertion is a declarative post-response check used by the headless runner.
+// Type is status, body, json or header; Op is eq (default), contains or exists.
+// For status checks, Value is the expected numeric status code.
+type Assertion struct {
+	Type  string `json:"type"`
+	Path  string `json:"path,omitempty"`
+	Op    string `json:"op,omitempty"`
+	Value string `json:"value,omitempty"`
+}
+
 // Request is an editable/saved HTTP request.
 type Request struct {
 	ID      string     `json:"id,omitempty"`
@@ -103,6 +113,11 @@ type Request struct {
 
 	// Optional response captures: local variable name -> gjson path.
 	Captures map[string]string `json:"captures,omitempty"`
+
+	// Assertions are optional declarative checks evaluated after the response.
+	Assertions []Assertion `json:"assertions,omitempty"`
+	// SetVars are expanded before this request and merged into the environment.
+	SetVars map[string]string `json:"set_vars,omitempty"`
 }
 
 // Origin links the working draft to a saved request in a collection.

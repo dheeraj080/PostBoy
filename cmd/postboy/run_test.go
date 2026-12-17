@@ -58,6 +58,42 @@ func TestRunInheritedDataDir(t *testing.T) {
 	}
 }
 
+func TestRunAssertionsAndSetVars(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"token":"abc"}`))
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	cfg := config.Default()
+	cfg.ActiveEnv = 0
+	if err := config.Save(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	cols := []collection.Collection{{
+		Name:      "assertions",
+		Variables: map[string]string{"base": srv.URL},
+		Requests: []config.Request{{
+			Method:  "GET",
+			URL:     "{{base}}/check",
+			SetVars: map[string]string{"marker": "{{$timestamp}}"},
+			Assertions: []config.Assertion{
+				{Type: "status", Value: "201"},
+				{Type: "json", Path: "token", Value: "abc"},
+				{Type: "header", Path: "Content-Type", Op: "contains", Value: "json"},
+			},
+		}},
+	}}
+	if err := collection.Save(dir, cols); err != nil {
+		t.Fatal(err)
+	}
+	if code := runCmd([]string{"--data-dir", dir, "assertions"}); code != 0 {
+		t.Fatalf("runCmd code = %d", code)
+	}
+}
+
 func TestLoadCollectionVariablesFromCollectionFile(t *testing.T) {
 	dir := t.TempDir()
 	data := `{"version":1,"collections":[{"id":"x","name":"C","requests":[],"variables":{"a":"1"}}]}`
