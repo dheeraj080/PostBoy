@@ -26,7 +26,7 @@ A keyboard-driven terminal HTTP/API client built with [Bubble Tea](https://githu
 go install github.com/dheeraj080/PostBoy/cmd/postboy@latest
 ```
 
-Building from source requires Go 1.27.1 or newer; release binaries have no Go requirement.
+Building from source requires Go 1.27.5 or newer; release binaries have no Go requirement.
 
 Or download a binary from the [releases page](https://github.com/dheeraj080/PostBoy/releases), extract `postboy`/`postboy.exe`, and place it on your `PATH`. No Homebrew formula is published from this repo.
 

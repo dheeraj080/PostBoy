@@ -57,7 +57,7 @@ go build -o postboy ./cmd/postboy`;
 
             <div className="mt-2.5 flex items-center gap-2 text-xs font-mono text-[#858585]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#4EC9B0]"></span>
-              <span>Requires Go 1.27.1+</span>
+              <span>Requires Go 1.27.5+</span>
             </div>
           </div>
 
