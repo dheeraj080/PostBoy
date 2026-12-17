@@ -1,8 +1,6 @@
 package tui
 
 import (
-	"strings"
-
 	"github.com/charmbracelet/lipgloss"
 )
 
@@ -34,9 +32,6 @@ var (
 )
 
 var (
-	// base is the default text style for unlabelled content.
-	base = lipgloss.NewStyle().Foreground(textPrimary).Background(darkBg)
-
 	titleStyle = lipgloss.NewStyle().
 			Bold(true).
 			Foreground(textWhite).
@@ -147,7 +142,6 @@ var (
 	helpStyle         = lipgloss.NewStyle().Foreground(textMuted).Background(darkBg)
 	dimStyle          = lipgloss.NewStyle().Foreground(textSecondary).Background(darkBg)
 	cursorStyle       = lipgloss.NewStyle().Foreground(postmanOrange).Background(darkBg)
-	selectedRowStyle  = lipgloss.NewStyle().Foreground(textPrimary).Background(panelBg)
 
 	envBadgeStyle = lipgloss.NewStyle().
 			Background(badgeBlue).
@@ -155,8 +149,6 @@ var (
 			Bold(true).
 			Padding(0, 1)
 	envBadgeEdgeStyle = lipgloss.NewStyle().Foreground(badgeBlue).Background(darkBg)
-
-	responseMetaStyle = lipgloss.NewStyle().Foreground(textSecondary).Background(darkBg)
 
 	hintChipStyle = lipgloss.NewStyle().
 			Foreground(textSecondary).
@@ -173,26 +165,6 @@ var (
 // glyphs instead.
 func roundedChip(text string, edge, inner lipgloss.Style) string {
 	return edge.Render("╭") + inner.Render(text) + edge.Render("╮")
-}
-
-// methodColor returns a method-specific colour for method labels.
-func methodColor(method string) lipgloss.Color {
-	switch strings.ToUpper(method) {
-	case "POST":
-		return postmanOrange
-	case "GET":
-		return lipgloss.Color("#00b894")
-	case "PUT":
-		return lipgloss.Color("#60a5fa")
-	case "DELETE":
-		return statusError
-	case "PATCH":
-		return lipgloss.Color("#a855f7")
-	case "HEAD", "OPTIONS":
-		return textSecondary
-	default:
-		return textPrimary
-	}
 }
 
 // statusStyle picks a colour for an HTTP status code.

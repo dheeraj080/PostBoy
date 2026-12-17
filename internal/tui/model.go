@@ -535,13 +535,6 @@ func (m *Model) urlChromeWidth() int {
 	return lipgloss.Width(parts.brand) + lipgloss.Width(parts.method) + lipgloss.Width(parts.send) + 3 // 3 gaps
 }
 
-// sendButtonWidth returns the width of the wider of the two button labels.
-func (m Model) sendButtonWidth() int {
-	send := lipgloss.Width(sendButtonStyle.Render("Send"))
-	loading := lipgloss.Width(sendButtonLoadingStyle.Render("Loading..."))
-	return max(send, loading)
-}
-
 // syncViewport loads the active response tab's content into the viewport
 // and scrolls to the top.
 func (m *Model) syncViewport() { m.refreshResponse(false) }
