@@ -8,6 +8,7 @@
 - `postboy config validate` checks the raw on-disk config files and exits non-zero on problems.
 - JSON Schemas for `config.json` and `collections.json` under `schemas/`.
 - `postboy help`, `postboy version` and `postboy completion <shell>` commands; global flags work on either side of a subcommand.
+- Demo GIF generated from `tui.tape` on CI, embedded in the README and the website.
 
 ### Changed
 - CI Actions bumped to `checkout@v7`, `setup-go@v7`, `setup-node@v7` and `goreleaser-action@v7`.

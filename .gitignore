@@ -21,3 +21,6 @@ dist/
 go.work
 Expectation.png
 
+# Built by tui.tape when recording the demo GIF
+/postboy
+

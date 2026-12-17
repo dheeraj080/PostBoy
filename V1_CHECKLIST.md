@@ -83,7 +83,8 @@ _Last reviewed 2026-12-17. v1.0.0 is tagged and published._
 - [x] Import/export examples
 - [x] CI/cli usage
 - [x] Troubleshooting network, TLS, proxy, keyring
-- [ ] Screenshot/demo GIF (VHS tape is ready in `tui.tape`)
+- [x] Demo GIF generated from `tui.tape` and embedded in README and website
+- [x] CI workflow regenerates the GIF (`demo.yml`)
 - [x] Changelog
 - [x] Contributing notes
 

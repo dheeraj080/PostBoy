@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# Manual dispatches and pushes to main can overlap; serialize recordings so
+# the auto-commit step never races itself.
+concurrency:
+  group: demo-gif
+  cancel-in-progress: false
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -42,6 +48,11 @@ jobs:
       - name: Verify the recording
         run: test -s tui.gif
 
+      - name: Copy the GIF into the website
+        run: |
+          mkdir -p web/public
+          cp tui.gif web/public/tui.gif
+
       - name: Upload the GIF
         uses: actions/upload-artifact@v7
         with:
@@ -54,6 +65,6 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore: regenerate demo GIF from tui.tape"
-          file_pattern: tui.gif
+          file_pattern: "tui.gif web/public/tui.gif"
           commit_user_name: vhs-action
           commit_user_email: actions@github.com

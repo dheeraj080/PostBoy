@@ -6,6 +6,7 @@
 import React from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { Demo } from './components/Demo';
 import { WhyPostBoy } from './components/WhyPostBoy';
 import { FeatureGrid } from './components/FeatureGrid';
 import { Installation } from './components/Installation';
@@ -33,6 +34,9 @@ export default function App() {
       <main id="main-content" className="flex-1">
         {/* 2. Hero */}
         <Hero />
+
+        {/* 2b. Real TUI recording */}
+        <Demo />
 
         {/* 3. Product proof / key benefits */}
         <WhyPostBoy />

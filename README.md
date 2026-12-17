@@ -18,6 +18,12 @@ A keyboard-driven terminal HTTP/API client built with [Bubble Tea](https://githu
 - Request timeout and cancellation; optional per-request `timeout_seconds`
 - HTTP options in `config.json`: `insecure_skip_verify`, `disable_redirects`, `proxy_url`, `enable_cookies`
 
+## Demo
+
+![PostBoy sending a request and showing the response](tui.gif)
+
+_Generated from [`tui.tape`](tui.tape) by the [Demo GIF workflow](.github/workflows/demo.yml)._
+
 ## Install
 
 **Go**
