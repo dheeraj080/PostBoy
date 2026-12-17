@@ -14,8 +14,8 @@ concurrency:
 
 # Pin lint tools so CI is reproducible; bump deliberately.
 env:
-  STATICCHECK_VERSION: v0.6.1
-  GOVULNCHECK_VERSION: v1.1.4
+  STATICCHECK_VERSION: v0.8.2
+  GOVULNCHECK_VERSION: v1.11.0
 
 jobs:
   test:

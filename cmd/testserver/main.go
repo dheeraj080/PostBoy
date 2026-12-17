@@ -14,11 +14,11 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		resp := map[string]interface{}{
-			"id":       84019284,
-			"node_id":   "I_kwDOAG7x4858",
-			"number":    84,
-			"title":     "CLI headless test runner fails in CI",
-			"state":     "open",
+			"id":      84019284,
+			"node_id": "I_kwDOAG7x4858",
+			"number":  84,
+			"title":   "CLI headless test runner fails in CI",
+			"state":   "open",
 			"user": map[string]interface{}{
 				"login": "kambledheerajkumar",
 				"id":    491823,
