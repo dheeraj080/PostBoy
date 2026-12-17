@@ -36,7 +36,7 @@ Type "http://localhost:18080/api/issues"
 Sleep 500ms
 
 # Set method to POST (from keymap: CycleMethod = alt+m)
-Alt+m
+Alt+"m"
 Sleep 300ms
 
 # Navigate to BODY tab (URL -> tabs -> right)
@@ -54,7 +54,7 @@ Type '{"title":"CLI headless test runner fails in CI","labels":["bug","terminal"
 Sleep 500ms
 
 # Send request (Alt+R)
-Alt+r
+Alt+"r"
 Sleep 3s
 
 # Capture final state
