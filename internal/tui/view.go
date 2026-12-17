@@ -342,12 +342,6 @@ func (m Model) responseTabBlocks(innerW int) (labels, ruleRow string) {
 	return strings.Join(labelCells, ""), ruleRow
 }
 
-// renderResponseTabs returns the response tab labels only.
-func (m Model) renderResponseTabs(paneW int) string {
-	labels, _ := m.responseTabBlocks(max(paneW-rightPaneStyle.GetHorizontalPadding(), 1))
-	return labels
-}
-
 // renderResponseStatusLine renders "201 Created  142ms  1.4 KB": the code in
 // bold green, the timing and size in grey.
 func (m Model) renderResponseStatusLine(innerW int) string {
@@ -367,14 +361,6 @@ func (m Model) renderResponseStatusLine(innerW int) string {
 		b.WriteString(fill(2) + statusMetaStyle.Render(formatSize(m.respSize)))
 	}
 	return fitLine(b.String(), innerW)
-}
-
-// renderResponseQuickActions renders the response key hints that fit in avail
-// cells: rounded chips for filter and pretty, plain grey for copy/save. The
-// plain hints are dropped first when the pane is narrow, then the chips.
-func (m Model) renderResponseQuickActions() string {
-	_, rightW := m.columnWidths()
-	return m.responseActionsFor(max(rightW-rightPaneStyle.GetHorizontalPadding(), 1))
 }
 
 func (m Model) responseActionsFor(avail int) string {
