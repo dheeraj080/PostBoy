@@ -134,9 +134,10 @@ func Dir() string {
 	return filepath.Join(base, "postboy")
 }
 
-// Load reads the config from dir. A missing file yields Default() and no
-// error; a corrupt file yields Default() and an error.
-func Load(dir string) (Config, error) {
+// LoadRaw reads and parses the config from dir without normalizing it. A
+// missing file yields Default(). Validation uses this to see problems that
+// Normalize would otherwise repair silently.
+func LoadRaw(dir string) (Config, error) {
 	data, err := os.ReadFile(filepath.Join(dir, FileName))
 	if errors.Is(err, os.ErrNotExist) {
 		return Default(), nil
@@ -147,6 +148,16 @@ func Load(dir string) (Config, error) {
 	var c Config
 	if err := json.Unmarshal(data, &c); err != nil {
 		return Default(), fmt.Errorf("parse %s: %w", FileName, err)
+	}
+	return c, nil
+}
+
+// Load reads the config from dir. A missing file yields Default() and no
+// error; a corrupt file yields Default() and an error.
+func Load(dir string) (Config, error) {
+	c, err := LoadRaw(dir)
+	if err != nil {
+		return Default(), err
 	}
 	if c.Version > CurrentVersion {
 		return Normalize(c), fmt.Errorf("%s was written by a newer PostBoy (schema v%d)", FileName, c.Version)

@@ -37,6 +37,7 @@ postboy                     # start the TUI
 postboy --data-dir ./.pb    # use a custom config/history directory
 postboy import api.json     # import a Postman v2.1 collection
 postboy run "My API" --env Production # run a saved collection headlessly
+postboy config validate     # check config.json and collections.json
 postboy --version           # print version
 postboy help                # show help
 postboy completion bash     # print a completion script (bash/zsh/fish/powershell)
@@ -160,6 +161,22 @@ the response, plus `set_vars` that are expanded before the request is built:
 
 Assertion types are `status`, `body`, `json` (a [gjson path](https://github.com/tidwall/gjson/blob/master/SYNTAX.md)) and `header`. Ops are `eq` (the default), `contains` and `exists`.
 
+### Validating config files
+
+`postboy config validate` checks `config.json` and `collections.json` before PostBoy normalizes them, so malformed values are reported instead of silently repaired. It exits non-zero when problems are found, which makes it useful in CI:
+
+```sh
+postboy config validate --data-dir ./.pb
+```
+
+For editor autocomplete and inline validation, add a `$schema` line to the top of each file:
+
+```json
+{"$schema": "https://raw.githubusercontent.com/dheeraj080/PostBoy/main/schemas/config.schema.json"}
+```
+
+Use `collections.schema.json` in the same directory for `collections.json`. The schemas live in [`schemas/`](schemas/).
+
 ## Data locations
 
 Config and current draft (`config.json`), saved requests (`collections.json`) and
@@ -195,7 +212,7 @@ postboy run "My API" --env Production --continue
 postboy run "My API" --env Production --verbose
 ```
 
-A request fails if the client errors or returns 4xx/5xx. If `expected_status` is set on a request, the status must match exactly. Use `--continue` to keep running after a failure, `--verbose` to print captured values and response bodies, and `--data-dir` to point at a different config directory. The default request timeout comes from `config.json`; a request's own `timeout_seconds` overrides it.
+A request fails if the client errors, returns 4xx/5xx, mismatches `expected_status`, or fails any declarative assertion. Use `--continue` to keep running after a failure, `--verbose` to print captured values and response bodies, and `--data-dir` to point at a different config directory. The default request timeout comes from `config.json`; a request's own `timeout_seconds` overrides it.
 
 ## Troubleshooting
 

@@ -46,8 +46,10 @@ func NewID() string {
 	return hex.EncodeToString(b[:])
 }
 
-// Load reads collections from dir. A missing file yields no collections.
-func Load(dir string) ([]Collection, error) {
+// LoadRaw reads and parses collections from dir without normalizing them. A
+// missing file yields no collections. Validation uses this to see problems
+// that normalize would otherwise repair silently.
+func LoadRaw(dir string) ([]Collection, error) {
 	data, err := os.ReadFile(filepath.Join(dir, FileName))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -62,7 +64,19 @@ func Load(dir string) ([]Collection, error) {
 	if f.Version > CurrentVersion {
 		return nil, fmt.Errorf("%s was written by a newer PostBoy (schema v%d)", FileName, f.Version)
 	}
-	return normalize(f.Collections), nil
+	return f.Collections, nil
+}
+
+// Load reads collections from dir. A missing file yields no collections.
+func Load(dir string) ([]Collection, error) {
+	cols, err := LoadRaw(dir)
+	if err != nil {
+		return nil, err
+	}
+	if cols == nil {
+		return nil, nil
+	}
+	return normalize(cols), nil
 }
 
 // Save writes collections to dir atomically.

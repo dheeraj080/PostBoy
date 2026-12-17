@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Declarative request assertions (`assertions`) checked by `postboy run`: status, body, JSON path and header values with `eq`, `contains` and `exists` operations.
+- Pre-request variable injection (`set_vars`) expanded with the standard template engine before each request.
+- `postboy config validate` checks the raw on-disk config files and exits non-zero on problems.
+- JSON Schemas for `config.json` and `collections.json` under `schemas/`.
+- `postboy help`, `postboy version` and `postboy completion <shell>` commands; global flags work on either side of a subcommand.
+
+### Changed
+- CI Actions bumped to `checkout@v7`, `setup-go@v7`, `setup-node@v7` and `goreleaser-action@v7`.
+- Go 1.27.5 is required to clear standard-library vulnerability advisories.
+
 ## v1.0.0
 
 ### Added

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dheeraj080/PostBoy/main/schemas/config.schema.json",
+  "title": "PostBoy config.json",
+  "description": "PostBoy global settings, environments and the working request draft. Add \"$schema\": \"https://raw.githubusercontent.com/dheeraj080/PostBoy/main/schemas/config.schema.json\" to the top of config.json for editor autocomplete.",
+  "type": "object",
+  "properties": {
+    "version": { "type": "integer", "minimum": 1, "maximum": 2 },
+    "environments": { "type": "array", "items": { "$ref": "#/$defs/environment" } },
+    "active_env": { "type": "integer", "minimum": 0 },
+    "secret_names": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" }
+    },
+    "timeout_seconds": { "type": "integer", "minimum": 0 },
+    "insecure_skip_verify": { "type": "boolean" },
+    "disable_redirects": { "type": "boolean" },
+    "proxy_url": { "type": "string" },
+    "enable_cookies": { "type": "boolean" },
+    "draft": { "$ref": "#/$defs/request" },
+    "origin": { "$ref": "#/$defs/origin" },
+    "headers": { "type": "array", "items": { "$ref": "#/$defs/keyValue" } },
+    "params": { "type": "array", "items": { "$ref": "#/$defs/keyValue" } }
+  },
+  "$defs": {
+    "keyValue": {
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "value": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "file": { "type": "boolean" }
+      },
+      "required": ["key", "value", "enabled"],
+      "additionalProperties": false
+    },
+    "auth": {
+      "type": "object",
+      "description": "Values may contain {{VAR}} or {{ secret.NAME }} templates.",
+      "properties": {
+        "type": { "type": "string", "enum": ["", "bearer", "basic", "apikey"] },
+        "token": { "type": "string" },
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "key": { "type": "string" },
+        "value": { "type": "string" },
+        "in": { "type": "string", "enum": ["", "header", "query"] }
+      },
+      "additionalProperties": false
+    },
+    "assertion": {
+      "type": "object",
+      "description": "Declarative check evaluated by postboy run after the response.",
+      "properties": {
+        "type": { "type": "string", "enum": ["status", "body", "json", "header"] },
+        "path": { "type": "string", "description": "gjson path for json; header name for header." },
+        "op": { "type": "string", "enum": ["", "eq", "contains", "exists"], "default": "eq" },
+        "value": { "type": "string", "description": "Expected value; numeric status code for status." }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] },
+        "url": { "type": "string" },
+        "body": { "type": "string" },
+        "headers": { "type": "array", "items": { "$ref": "#/$defs/keyValue" } },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/keyValue" } },
+        "auth": { "$ref": "#/$defs/auth" },
+        "body_mode": { "type": "string", "enum": ["", "urlencoded", "multipart", "file"] },
+        "form": { "type": "array", "items": { "$ref": "#/$defs/keyValue" } },
+        "body_file": { "type": "string" },
+        "timeout_seconds": { "type": "integer", "minimum": 0 },
+        "expected_status": { "type": "integer", "minimum": 0, "maximum": 599 },
+        "captures": {
+          "type": "object",
+          "description": "Local variable name -> gjson path.",
+          "additionalProperties": { "type": "string" },
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+        },
+        "assertions": { "type": "array", "items": { "$ref": "#/$defs/assertion" } },
+        "set_vars": {
+          "type": "object",
+          "description": "Variable name -> templated value, expanded before the request.",
+          "additionalProperties": { "type": "string" },
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "collection_id": { "type": "string" },
+        "request_id": { "type": "string" }
+      },
+      "required": ["collection_id", "request_id"],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "vars": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+        }
+      },
+      "required": ["name", "vars"],
+      "additionalProperties": false
+    }
+  }
+}

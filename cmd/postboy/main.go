@@ -65,6 +65,7 @@ Usage:
   postboy [flags]                    start the TUI
   postboy [flags] import <file>      import a Postman v2.1 collection
   postboy run [flags] <collection>   execute a saved collection headlessly
+  postboy config validate            check config.json and collections.json
   postboy completion <shell>         print a shell completion script
   postboy help                       show this help
   postboy version                    print version information
@@ -127,6 +128,8 @@ func main() {
 			return
 		case "run":
 			os.Exit(runCmdWithDir(g.rest[1:], dir))
+		case "config":
+			os.Exit(configCmd(g.rest[1:], dir))
 		case "import":
 			if len(g.rest) != 2 {
 				fmt.Fprintln(os.Stderr, "usage: postboy import <collection.json>")

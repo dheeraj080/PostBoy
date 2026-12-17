@@ -21,9 +21,11 @@ func printCompletion(args []string) error {
 var completionScripts = map[string]string{
 	"bash": `_postboy_completions() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    local commands="run import completion help version"
+    local commands="run config import completion help version"
     local flags="--data-dir --demo --version --help --env --continue --verbose"
-    if [[ ${COMP_CWORD} -eq 1 ]]; then
+    if [[ ${COMP_WORDS[1]} == config && ${COMP_CWORD} -eq 2 ]]; then
+        COMPREPLY=( $(compgen -W "validate" -- "${cur}") )
+    elif [[ ${COMP_CWORD} -eq 1 ]]; then
         COMPREPLY=( $(compgen -W "${commands} ${flags}" -- "${cur}") )
     else
         COMPREPLY=( $(compgen -W "${flags}" -- "${cur}") )
@@ -33,7 +35,7 @@ complete -F _postboy_completions postboy
 `,
 	"zsh": `#compdef postboy
 _arguments -C \
-  '1: :((run import completion help version))' \
+  '1: :((run config import completion help version))' \
   '*:: :->args'
 
 case $state in
@@ -46,6 +48,7 @@ case $state in
           '--continue[keep running after a failure]' \
           '--verbose[print more details]'
         ;;
+      config) _arguments '2: :((validate))' ;;
       import) _files ;;
       completion) _arguments '1: :((bash zsh fish powershell))' ;;
     esac
@@ -54,6 +57,8 @@ esac
 `,
 	"fish": `complete -c postboy -f
 complete -c postboy -n '__fish_use_subcommand' -a run -d 'Execute a saved collection'
+complete -c postboy -n '__fish_use_subcommand' -a config -d 'Inspect and validate configuration'
+complete -c postboy -n '__fish_seen_subcommand_from config' -a validate -d 'Check config.json and collections.json'
 complete -c postboy -n '__fish_use_subcommand' -a import -d 'Import a Postman v2.1 collection'
 complete -c postboy -n '__fish_use_subcommand' -a completion -d 'Print a shell completion script'
 complete -c postboy -n '__fish_use_subcommand' -a help -d 'Show help'
@@ -69,7 +74,7 @@ complete -c postboy -n '__fish_seen_subcommand_from completion' -a 'bash zsh fis
 `,
 	"powershell": `Register-ArgumentCompleter -Native -CommandName postboy -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
-    $commands = @('run', 'import', 'completion', 'help', 'version')
+    $commands = @('run', 'config', 'import', 'completion', 'help', 'version', 'validate')
     $flags = @('--data-dir', '--demo', '--version', '--help', '--env', '--continue', '--verbose')
     ($commands + $flags) |
         Where-Object { $_ -like "$wordToComplete*" } |

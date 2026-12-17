@@ -17,9 +17,9 @@ _Last reviewed 2026-12-17. v1.0.0 is tagged and published._
 - [x] Run a collection from CLI, e.g. `postboy run <collection> --env prod`
 - [x] Collection-level variables/defaults
 - [x] Expected-status assertions (`expected_status`)
-- [ ] Full response test scripts
+- [x] Declarative response assertions (status/body/json/header; eq/contains/exists)
 - [x] Post-request variable extraction (`captures`)
-- [ ] Pre-request scripts
+- [x] Pre-request variable injection (`set_vars`)
 
 ## Installation
 - [x] `postboy --version` reports a release version from CI builds
@@ -31,6 +31,9 @@ _Last reviewed 2026-12-17. v1.0.0 is tagged and published._
 
 ## Config and Runtime
 - [x] Config file schema documented
+- [x] JSON Schemas for config.json and collections.json
+- [x] `postboy config validate` command
+- [x] CLI docs for `postboy help` and shell completions
 - [x] Clear platform-specific config dir
 - [x] Clear behavior when Keyring is unavailable
 - [x] Clear keyring/keychain setup docs
@@ -99,6 +102,7 @@ go test ./...
 go run ./cmd/postboy --version
 go run ./cmd/postboy --help
 go run ./cmd/postboy import --help
+go run ./cmd/postboy config validate
 ```
 Then manually:
 - Build and install/ship a real `postboy` binary
