@@ -1,0 +1,59 @@
+name: Demo GIF
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tui.tape, .github/workflows/demo.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # tui.tape sends a request to this local API, so start it before VHS.
+      - name: Start the test API
+        shell: bash
+        run: |
+          nohup go run ./cmd/testserver > /tmp/postboy-testserver.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:18080/api/issues -o /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/postboy-testserver.log
+          exit 1
+
+      - name: Record the tape
+        uses: charmbracelet/vhs-action@v3
+        with:
+          path: tui.tape
+
+      - name: Verify the recording
+        run: test -s tui.gif
+
+      - name: Upload the GIF
+        uses: actions/upload-artifact@v7
+        with:
+          name: postboy-demo
+          path: tui.gif
+          if-no-files-found: error
+
+      # Keep the generated GIF in the repo so README and the website can embed it.
+      - name: Commit the generated GIF
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore: regenerate demo GIF from tui.tape"
+          file_pattern: tui.gif
+          commit_user_name: vhs-action
+          commit_user_email: actions@github.com

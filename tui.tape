@@ -1,12 +1,11 @@
 # VHS tape: drive PostBoy to the target state (BODY tab filled, response received).
 #
-# Prerequisites:
-#   1. Test server running on localhost:18080:
-#      go run ./cmd/testserver &
-#   2. VHS installed: go install github.com/charmbracelet/vhs@latest
+# Generated on CI by .github/workflows/demo.yml, which installs VHS, starts the
+# local test server on :18080 and commits the resulting tui.gif.
 #
-# Usage:
-#   vhs tui.tape
+# Run locally with:
+#   go run ./cmd/testserver &
+#   vhs tui.tape          # VHS: go install github.com/charmbracelet/vhs@latest
 #
 # Output: tui.gif
 
@@ -16,16 +15,16 @@ Set FontSize 14
 Set Width 1120
 Set Height 800
 Set TypingSpeed 50ms
+Set CursorBlink false
 
-# Build the binary first
+# Build the binary, then start the recording from a clean prompt.
+Hide
 Type "go build -o postboy ./cmd/postboy"
 Enter
 Sleep 2s
-
-# Confirm terminal has 50 rows
-Type "tput lines"
+Type "clear"
 Enter
-Sleep 500ms
+Show
 
 # Launch the app
 Type "./postboy"
