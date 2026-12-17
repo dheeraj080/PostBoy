@@ -67,6 +67,10 @@ _Last reviewed 2026-12-17. v1.0.0 is tagged and published._
 
 ## Developer Experience
 - [x] Go tests for most packages
+- [x] Fuzz targets for curl parsing/tokenization and template expansion
+- [x] Filesystem helper tests
+- [x] Web smoke tests in CI
+- [x] TUI package split into focused modules
 - [x] Race tests for core packages
 - [x] Staticcheck in CI
 - [x] `go vet` in CI

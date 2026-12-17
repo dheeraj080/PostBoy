@@ -9,8 +9,11 @@
 - JSON Schemas for `config.json` and `collections.json` under `schemas/`.
 - `postboy help`, `postboy version` and `postboy completion <shell>` commands; global flags work on either side of a subcommand.
 - Demo GIF generated from `tui.tape` on CI, embedded in the README and the website.
+- Fuzz targets for curl parsing/tokenization and template expansion.
+- Web smoke tests that server-render the page and verify the generated demo asset.
 
 ### Changed
+- TUI package split into focused model/state/view/response files without changing behavior.
 - CI Actions bumped to `checkout@v7`, `setup-go@v7`, `setup-node@v7` and `goreleaser-action@v7`.
 - Go 1.27.5 is required to clear standard-library vulnerability advisories.
 

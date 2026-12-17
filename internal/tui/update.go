@@ -1,19 +1,14 @@
 package tui
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"net/http"
-	"sort"
-	"strings"
 	"time"
 
-	"github.com/alecthomas/chroma/v2/quick"
 	"github.com/charmbracelet/bubbles/key"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 
 	"github.com/dheeraj080/PostBoy/internal/config"
 	"github.com/dheeraj080/PostBoy/internal/httpclient"
@@ -372,41 +367,4 @@ func (m *Model) handleResponse(msg responseMsg) {
 		}
 	}
 	m.syncViewport()
-}
-
-func highlight(src, lexer string) string {
-	var buf bytes.Buffer
-	if err := quick.Highlight(&buf, src, lexer, "terminal256", "dracula"); err != nil {
-		return src
-	}
-	return buf.String()
-}
-
-func formatResponseHeaders(h http.Header) string {
-	if len(h) == 0 {
-		return ""
-	}
-	keys := make([]string, 0, len(h))
-	for k := range h {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	keyStyle := lipgloss.NewStyle().Foreground(keyColor).Background(darkBg)
-	valStyle := lipgloss.NewStyle().Foreground(textSecondary).Background(darkBg)
-	var b strings.Builder
-	for _, k := range keys {
-		fmt.Fprintf(&b, "%s: %s\n", keyStyle.Render(k), valStyle.Render(strings.Join(h[k], ", ")))
-	}
-	return b.String()
-}
-
-func formatSize(n int) string {
-	switch {
-	case n >= 1<<20:
-		return fmt.Sprintf("%.1f MB", float64(n)/(1<<20))
-	case n >= 1<<10:
-		return fmt.Sprintf("%.1f KB", float64(n)/(1<<10))
-	default:
-		return fmt.Sprintf("%d B", n)
-	}
 }
