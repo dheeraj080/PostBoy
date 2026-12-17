@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -35,13 +36,23 @@ Flags:
 
 // runCmd executes a collection headlessly and returns a process exit code.
 func runCmd(args []string) int {
+	return runCmdWithDir(args, "")
+}
+
+// runCmdWithDir also accepts a data dir inherited from the global flags, which
+// may appear on either side of the "run" subcommand.
+func runCmdWithDir(args []string, inheritedDir string) int {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
+	fs.Usage = runUsage
 	dataDir := fs.String("data-dir", "", "config directory")
 	envName := fs.String("env", "", "environment to use")
 	cont := fs.Bool("continue", false, "continue after a failed request")
 	verbose := fs.Bool("verbose", false, "print more details")
 	err := fs.Parse(args)
+	if errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
 	if err != nil || fs.NArg() != 1 {
 		runUsage()
 		return 2
@@ -49,6 +60,9 @@ func runCmd(args []string) int {
 
 	collName := fs.Arg(0)
 	dir := *dataDir
+	if dir == "" {
+		dir = inheritedDir
+	}
 	if dir == "" {
 		dir = config.Dir()
 	}

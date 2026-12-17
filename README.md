@@ -38,7 +38,11 @@ postboy --data-dir ./.pb    # use a custom config/history directory
 postboy import api.json     # import a Postman v2.1 collection
 postboy run "My API" --env Production # run a saved collection headlessly
 postboy --version           # print version
+postboy help                # show help
+postboy completion bash     # print a completion script (bash/zsh/fish/powershell)
 ```
+
+Global flags (`--data-dir`, `--demo`, `--version`) work before or after the subcommand.
 
 Quick start:
 

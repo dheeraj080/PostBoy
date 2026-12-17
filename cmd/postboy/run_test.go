@@ -42,6 +42,22 @@ func TestRunUsesCollectionVariables(t *testing.T) {
 	}
 }
 
+func TestRunInheritedDataDir(t *testing.T) {
+	dir := t.TempDir()
+	cfg := config.Default()
+	cfg.ActiveEnv = 0
+	if err := config.Save(dir, cfg); err != nil {
+		t.Fatal(err)
+	}
+	cols := []collection.Collection{{Name: "empty"}}
+	if err := collection.Save(dir, cols); err != nil {
+		t.Fatal(err)
+	}
+	if code := runCmdWithDir([]string{"empty"}, dir); code != 0 {
+		t.Fatalf("runCmdWithDir code = %d", code)
+	}
+}
+
 func TestLoadCollectionVariablesFromCollectionFile(t *testing.T) {
 	dir := t.TempDir()
 	data := `{"version":1,"collections":[{"id":"x","name":"C","requests":[],"variables":{"a":"1"}}]}`

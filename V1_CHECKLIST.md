@@ -1,5 +1,7 @@
 # PostBoy v1 Checklist
 
+_Last reviewed 2026-12-17. v1.0.0 is tagged and published._
+
 ## Core Product Fit
 - [x] Save requests in collections
 - [x] Create/edit URL, headers, params, body, auth
@@ -22,8 +24,8 @@
 ## Installation
 - [x] `postboy --version` reports a release version from CI builds
 - [x] `go install` installs a binary named `postboy`
-- [ ] Publish builds for Windows/macOS/Linux
-- [ ] Publish checksums
+- [x] Publish builds for Windows/macOS/Linux
+- [x] Publish checksums
 - [x] Add `postboy` to release assets/GoReleaser config correctly
 - [x] Document `go install` and release-binary installs (no Homebrew formula published)
 
@@ -52,7 +54,7 @@
 - [x] Validate secrets do not leak in request output
 - [x] Safe handling of missing secret references
 - [x] No hard-coded credentials in repo
-- [x] `--insecure` warning/docs
+- [x] TLS bypass warning/docs (`insecure_skip_verify` in `config.json`)
 - [x] Proxy auth support
 - [x] Persistent proxy schemes tested
 - [x] HTTP redirects tested
@@ -68,6 +70,7 @@
 - [x] `gofmt` CI gate
 - [x] `go test -race ./...`
 - [x] Add a quick smoke test for `postboy --help`
+- [x] Shell completion scripts (bash, zsh, fish, PowerShell)
 - [x] Release workflow tests binary
 
 ## Docs
@@ -82,12 +85,12 @@
 - [x] Contributing notes
 
 ## Release Discipline
-- [ ] Tag releases as `vX.Y.Z`
+- [x] Tag releases as `vX.Y.Z`
 - [x] Version from git tags
 - [x] GoReleaser skeleton is reviewed and actually produces assets
-- [ ] `postboy v1.0.0` command and assets match
-- [ ] Checksums published
-- [ ] Announcements/docs updated
+- [x] `postboy v1.0.0` command and assets match
+- [x] Checksums published
+- [x] Announcements/docs updated
 
 # v1 Acceptance Test
 ```powershell
